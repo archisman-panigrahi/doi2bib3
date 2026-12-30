@@ -336,7 +336,7 @@ def protect_capitalized_words(title: str) -> str:
     return "".join(result)
 
 
-def encode_special_chars(value: str) -> str:
+def encode_special_chars(value: str, *, author: bool = False) -> str:
     value = unicodedata.normalize("NFC", value)
     encoded = []
     for char in value:
@@ -358,6 +358,11 @@ def encode_special_chars(value: str) -> str:
         marks = normalized[1:]
         if not base.isalpha() or not all(mark in LATEX_DIACRITIC_COMMANDS for mark in marks):
             encoded.append(char)
+            continue
+
+        # BibTeX splits names at an unbraced tilde, even inside Jo\~{a}o.
+        if author and marks == "\u0303":
+            encoded.append(r"{\~" + base + "}")
             continue
 
         letter = base
@@ -702,7 +707,7 @@ def normalize_bibtex(
 
         for key in _TEXT_FIELDS_LATEX_ENCODING:
             if key in entry:
-                entry[key] = encode_special_chars(entry[key])
+                entry[key] = encode_special_chars(entry[key], author=key == "author")
 
         if mbox and "author" in entry:
             entry["author"] = protect_author_surnames(entry["author"])
