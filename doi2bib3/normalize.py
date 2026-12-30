@@ -299,7 +299,12 @@ def normalize_title_whitespace(title: str) -> str:
 
 
 def normalize_title_dashes(title: str) -> str:
-    return title.replace("\u2014", "--")
+    """Replace Unicode en/em dashes with ``--``, or ``-`` inside ``$...$`` math."""
+    parts = re.split(r"(\$[^$]*\$)", title)
+    return "".join(
+        re.sub("[\u2013\u2014]", "-" if idx % 2 else "--", part)
+        for idx, part in enumerate(parts)
+    )
 
 
 def insert_dollars(title: str) -> str:
@@ -669,7 +674,6 @@ def normalize_bibtex(
 
         if "title" in entry:
             entry["title"] = unicodedata.normalize("NFC", entry["title"])
-            entry["title"] = normalize_title_dashes(entry["title"])
             entry["title"] = mathml_to_latex(entry["title"])
             entry["title"] = html_italics_to_latex(entry["title"])
             entry["title"] = html_scripts_to_latex(entry["title"])
@@ -678,6 +682,8 @@ def normalize_bibtex(
             entry["title"] = plus_minus_to_latex(entry["title"])
             entry["title"] = chemical_formulas_to_latex(entry["title"])
             entry["title"] = ensure_space_around_math(entry["title"])
+            # After the math steps: "--" inside a formula would read as two minuses.
+            entry["title"] = normalize_title_dashes(entry["title"])
             entry["title"] = escape_latex_chars(entry["title"], "&%#")
             entry["title"] = normalize_title_whitespace(entry["title"])
             entry["title"] = protect_capitalized_words(entry["title"])

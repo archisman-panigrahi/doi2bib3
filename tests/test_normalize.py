@@ -73,6 +73,40 @@ def test_normalize_bibtex_replaces_em_dash_in_title():
     assert "\u2014" not in bibitem
 
 
+def _normalized_title(title):
+    out = normalize_bibtex(
+        "@article{Example_2026,\n title={" + title + "},\n author={Example, A.},\n"
+        " pages={1},\n year={2026}\n}\n"
+    )
+    return next(line for line in out.splitlines() if line.startswith(" title"))
+
+
+def test_normalize_bibtex_replaces_en_dash_in_title():
+    title = _normalized_title("Imaging using particle\u2013hole interference")
+
+    assert "particle--hole interference" in title
+    assert title.isascii()
+
+
+def test_normalize_bibtex_en_dash_between_chemical_formulas():
+    title = _normalized_title("Transport at LaAlO3\u2013SrTiO3 interfaces")
+
+    assert r"_{3}$" in title
+    assert "--" in title
+    assert not any("--" in math for math in title.split("$")[1::2])
+    assert title.isascii()
+
+
+def test_normalize_bibtex_en_dash_inside_mathml_is_single_hyphen():
+    title = _normalized_title(
+        "Gap in <mml:math xmlns:mml='http://www.w3.org/1998/Math/MathML'>"
+        "<mml:mi>a</mml:mi><mml:mtext>\u2013</mml:mtext><mml:mi>b</mml:mi>"
+        "<mml:mo>\u2013</mml:mo><mml:mi>c</mml:mi></mml:math>"
+    )
+
+    assert r"$a\text{-}b-c$" in title
+
+
 @pytest.mark.parametrize(
     ("full_name", "abbreviation"),
     [

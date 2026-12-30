@@ -320,7 +320,8 @@ For each entry:
   double-escaping already escaped forms; HTML entities such as `&amp;` are
   decoded first.
 - Collapse Unicode whitespace runs in titles to a single regular space.
-- Convert Unicode em dashes (`—`) in titles to `--`.
+- Convert Unicode en/em dashes (`–`, `—`) in titles to `--`, or to `-` inside
+  inline `$...$` math. This runs after the math and chemical-formula steps.
 - Protect capitalized words by wrapping with `{...}`.
 - Implemented by `mathml_to_latex()`, `html_italics_to_latex()`,
   `insert_dollars()`, `plus_minus_to_latex()`,
