@@ -153,8 +153,16 @@ def test_normalize_bibtex_encodes_real_accented_article_metadata():
     out = normalize_bibtex(raw)
 
     assert "@article{Florencio_enmeshed_2015," in out
-    assert "author = {Flor\\^{e}ncio, Jo\\~{a}o}" in out
+    assert "author = {Flor\\^{e}ncio, Jo{\\~a}o}" in out
     assert "{Caf\\'{e}} {M\\\"{u}ller}" in out
+
+
+def test_tilde_in_names_is_not_a_bibtex_word_separator():
+    raw = """@article{test, author={Henriques, João C. G. and Peña, Joa\u0303o},
+ title={São Paulo}, year={2022}}"""
+    out = normalize_bibtex(raw)
+    assert r"author = {Henriques, Jo{\~a}o C. G. and Pe{\~n}a, Jo{\~a}o}" in out
+    assert r"S\~{a}o" in out
 
 
 def test_normalize_bibtex_encodes_real_accented_booktitle_metadata():
