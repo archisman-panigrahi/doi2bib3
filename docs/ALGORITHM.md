@@ -279,6 +279,9 @@ For each entry:
 - fallback to existing ID or `entry`
 - Implemented by nested `_make_bibtex_key()` called inside `normalize_bibtex()`
 
+   After the key is made, Unicode hyphens (U+2010, U+2011) become ASCII `-` in
+   every field except `url` and `doi`, using `normalize_unicode_hyphens()`.
+
 2. Normalize pages:
 - remove pages when value is one of: `n/a-n/a`, `na-na`, `n/a`, `na`
 - normalize en/em dashes and numeric ranges to `--`
@@ -320,8 +323,8 @@ For each entry:
   double-escaping already escaped forms; HTML entities such as `&amp;` are
   decoded first.
 - Collapse Unicode whitespace runs in titles to a single regular space.
-- Convert Unicode en/em dashes (`–`, `—`) in titles to `--`, or to `-` inside
-  inline `$...$` math. This runs after the math and chemical-formula steps.
+- Convert Unicode en dashes (`–`) in titles to `--` and em dashes (`—`) to
+  `---`, or either to `-` inside inline `$...$` math. This runs after the math and chemical-formula steps.
 - Protect capitalized words by wrapping with `{...}`.
 - Implemented by `mathml_to_latex()`, `html_italics_to_latex()`,
   `insert_dollars()`, `plus_minus_to_latex()`,

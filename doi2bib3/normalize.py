@@ -298,13 +298,18 @@ def normalize_title_whitespace(title: str) -> str:
     return re.sub(r"\s+", " ", title).strip()
 
 
+def normalize_unicode_hyphens(value: str) -> str:
+    """Replace the Unicode hyphen and non-breaking hyphen with ASCII ``-``."""
+    return re.sub("[\u2010\u2011]", "-", value)
+
+
 def normalize_title_dashes(title: str) -> str:
-    """Replace Unicode en/em dashes with ``--``, or ``-`` inside ``$...$`` math."""
+    """Replace Unicode en/em dashes with ``--``/``---``, or ``-`` in ``$...$`` math."""
     parts = re.split(r"(\$[^$]*\$)", title)
-    return "".join(
-        re.sub("[\u2013\u2014]", "-" if idx % 2 else "--", part)
-        for idx, part in enumerate(parts)
-    )
+    for idx, part in enumerate(parts):
+        en_dash, em_dash = ("-", "-") if idx % 2 else ("--", "---")
+        parts[idx] = part.replace("\u2013", en_dash).replace("\u2014", em_dash)
+    return "".join(parts)
 
 
 def insert_dollars(title: str) -> str:
@@ -649,6 +654,11 @@ def normalize_bibtex(
     for entry in entries:
         new_id = _make_bibtex_key(entry)
         entry["ID"] = new_id
+        # After the key is made, so existing citation keys do not change.
+        for key, value in entry.items():
+            if key not in {"ID", "ENTRYTYPE", "url", "doi"}:
+                entry[key] = normalize_unicode_hyphens(value)
+
         pages = entry.get("pages")
         if pages:
             norm = pages.strip().lower()

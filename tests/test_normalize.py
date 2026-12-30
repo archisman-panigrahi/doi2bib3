@@ -67,9 +67,9 @@ def test_normalize_bibtex_replaces_em_dash_in_title():
     out = normalize_bibtex(raw)
     bibitem = format_bibtex_to_aps_bibitem(out)
 
-    assert "result--with an em dash" in out
+    assert "result---with an em dash" in out
     assert "\u2014" not in out
-    assert "result--with an em dash" in bibitem
+    assert "result---with an em dash" in bibitem
     assert "\u2014" not in bibitem
 
 
@@ -105,6 +105,41 @@ def test_normalize_bibtex_en_dash_inside_mathml_is_single_hyphen():
     )
 
     assert r"$a\text{-}b-c$" in title
+
+
+@pytest.mark.parametrize("hyphen", ["\u2010", "\u2011"])
+def test_normalize_bibtex_replaces_unicode_hyphens(hyphen):
+    raw = """@article{Example_2026,
+ title={Non-equilibrium state},
+ author={Sartre, Jean-Paul},
+ journal={J. Non-Cryst. Solids},
+ pages={11-12},
+ year={2026}
+}
+""".replace("-", hyphen)
+
+    out = normalize_bibtex(raw)
+
+    assert out.isascii()
+    assert "{Non-equilibrium} state" in out
+    assert "Sartre, Jean-Paul" in out
+    assert "J. Non-Cryst. Solids" in out
+    assert "pages = {11--12}" in out
+
+
+def test_normalize_bibtex_unicode_hyphen_in_chemical_formula():
+    unicode_title = _normalized_title("Gap in YBa2Cu3O7\u2010\u03b4 films")
+
+    assert unicode_title == _normalized_title("Gap in YBa2Cu3O7-\u03b4 films")
+    assert r"_{7-\delta}$" in unicode_title
+
+
+def test_normalize_bibtex_keeps_unicode_hyphen_in_url():
+    out = normalize_bibtex(
+        "@article{a,\n title={T},\n pages={1},\n url={https://example.org/a\u2010b}\n}\n"
+    )
+
+    assert "https://example.org/a\u2010b" in out
 
 
 @pytest.mark.parametrize(
