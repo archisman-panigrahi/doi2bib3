@@ -151,7 +151,7 @@ GREEK_LATEX.update(
 )
 
 MATHML_RE = re.compile(
-    r"<(?P<prefix>[A-Za-z_][\w.-]*:)?math\b.*?</(?P=prefix)math>",
+    r"<(?P<tag>(?:[A-Za-z_][\w.-]*:)?math)\b.*?</(?P=tag)>",
     flags=re.DOTALL | re.IGNORECASE,
 )
 ELEMENT = r"[A-Z][a-z]?"
